@@ -1,0 +1,80 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/kagansaglam/rnatac/main/assets/schema_input.json",
+    "title": "kagansaglam/rnatac pipeline - params.input schema",
+    "description": "Schema for the file provided with params.input",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "sample": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+$",
+                "errorMessage": "Sample name may contain only letters, digits, '_', '.' and '-'",
+                "meta": [
+                    "id"
+                ]
+            },
+            "assay": {
+                "type": "string",
+                "enum": [
+                    "rna",
+                    "atac"
+                ],
+                "errorMessage": "Assay must be 'rna' or 'atac'",
+                "meta": [
+                    "assay"
+                ]
+            },
+            "condition": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.]*$",
+                "errorMessage": "Condition must start with a letter and contain only letters, digits, '_' and '.'",
+                "meta": [
+                    "condition"
+                ]
+            },
+            "replicate": {
+                "type": "integer",
+                "minimum": 1,
+                "errorMessage": "Replicate must be a positive integer",
+                "meta": [
+                    "replicate"
+                ]
+            },
+            "fastq_1": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
+                "errorMessage": "FastQ file for reads 1 must be provided, cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+            },
+            "fastq_2": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
+                "errorMessage": "FastQ file for reads 2 cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+            },
+            "strandedness": {
+                "type": "string",
+                "enum": [
+                    "unstranded",
+                    "forward",
+                    "reverse"
+                ],
+                "errorMessage": "Strandedness must be 'unstranded', 'forward' or 'reverse'; required for RNA-seq, empty for ATAC-seq",
+                "meta": [
+                    "strandedness"
+                ]
+            }
+        },
+        "required": [
+            "sample",
+            "assay",
+            "condition",
+            "replicate",
+            "fastq_1"
+        ]
+    }
+}
