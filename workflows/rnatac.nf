@@ -4,6 +4,7 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
+include { ATACSEQ                } from '../subworkflows/local/atacseq'
 include { FASTQ_QC_TRIM          } from '../subworkflows/local/fastq_qc_trim'
 include { PREPARE_GENOME         } from '../subworkflows/local/prepare_genome'
 include { RNASEQ                 } from '../subworkflows/local/rnaseq'
@@ -27,6 +28,12 @@ workflow RNATAC {
     aligner
     star_index
     salmon_index
+    bowtie2_index
+    blacklist
+    mito_name
+    min_mapq
+    macs_gsize
+    min_peak_replicates
     multiqc_config
     multiqc_logo
     multiqc_methods_description
@@ -44,8 +51,17 @@ workflow RNATAC {
         .filter { meta, _fastqs -> meta.assay == 'rna' }
         .map { _meta, _fastqs -> true }
         .first()
+    def ch_has_atac = ch_samplesheet
+        .filter { meta, _fastqs -> meta.assay == 'atac' }
+        .map { _meta, _fastqs ->
+            if (!macs_gsize) {
+                error("ATAC-seq samples need --macs_gsize, the effective genome size: 'hs', 'mm' or a number")
+            }
+            true
+        }
+        .first()
 
-    PREPARE_GENOME(fasta, gtf, star_index, salmon_index, aligner, ch_has_rna)
+    PREPARE_GENOME(fasta, gtf, star_index, salmon_index, bowtie2_index, aligner, ch_has_rna, ch_has_atac)
 
     //
     // Both assays: merge runs, FastQC, fastp
@@ -70,6 +86,20 @@ workflow RNATAC {
         aligner,
     )
     ch_multiqc_files = ch_multiqc_files.mix(RNASEQ.out.multiqc_files)
+
+    //
+    // ATAC-seq: peaks and counts per consensus peak
+    //
+    ATACSEQ(
+        ch_trimmed.atac,
+        PREPARE_GENOME.out.bowtie2_index,
+        blacklist,
+        mito_name,
+        min_mapq,
+        macs_gsize,
+        min_peak_replicates,
+    )
+    ch_multiqc_files = ch_multiqc_files.mix(ATACSEQ.out.multiqc_files)
 
     //
     // Collate and save software versions
@@ -129,6 +159,7 @@ workflow RNATAC {
 
     emit:
     gene_counts    = RNASEQ.out.counts           // channel: [ meta, gene_counts.tsv ]
+    peak_counts    = ATACSEQ.out.counts          // channel: [ meta, peak_counts.tsv ]
     multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
     versions       = ch_versions                 // channel: [ path(versions.yml) ]
 }

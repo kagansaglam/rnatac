@@ -83,6 +83,24 @@
                     "minimum": 1,
                     "description": "Suffix array sparsity of the STAR index.",
                     "help_text": "2 roughly halves the memory needed for a human index, at the cost of slower mapping."
+                },
+                "bowtie2_index": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "exists": true,
+                    "description": "Existing Bowtie2 index directory. Built from the FASTA when not given."
+                },
+                "blacklist": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.bed(\\.gz)?$",
+                    "description": "BED file of regions to leave out of the ATAC-seq analysis, such as the ENCODE blacklist."
+                },
+                "mito_name": {
+                    "type": "string",
+                    "default": "chrM",
+                    "description": "Name of the mitochondrial sequence in the FASTA. Its ATAC-seq reads are removed before peak calling."
                 }
             }
         },
@@ -100,6 +118,31 @@
                         "salmon"
                     ],
                     "description": "'star': align to the genome and count with featureCounts. 'salmon': quantify transcripts and summarise to genes."
+                }
+            }
+        },
+        "atacseq_options": {
+            "title": "ATAC-seq options",
+            "type": "object",
+            "description": "Filtering and peak calling.",
+            "fa_icon": "fas fa-mountain",
+            "properties": {
+                "macs_gsize": {
+                    "type": "string",
+                    "pattern": "^(hs|mm|ce|dm|[0-9.]+(e[0-9]+)?)$",
+                    "description": "Effective genome size for MACS3: 'hs', 'mm' or a number. Required for ATAC-seq samples."
+                },
+                "min_mapq": {
+                    "type": "integer",
+                    "default": 30,
+                    "minimum": 0,
+                    "description": "Minimum mapping quality of ATAC-seq reads."
+                },
+                "min_peak_replicates": {
+                    "type": "integer",
+                    "default": 2,
+                    "minimum": 1,
+                    "description": "Replicates of a condition that must share a peak for it to enter the common peak set."
                 }
             }
         },
@@ -259,6 +302,9 @@
         },
         {
             "$ref": "#/$defs/rnaseq_options"
+        },
+        {
+            "$ref": "#/$defs/atacseq_options"
         },
         {
             "$ref": "#/$defs/institutional_config_options"

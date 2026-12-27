@@ -2,6 +2,7 @@
 // Reference files: use the indexes given by the user, build the missing ones
 //
 
+include { BOWTIE2_BUILD                  } from '../../../modules/nf-core/bowtie2/build/main'
 include { GFFREAD as GFFREAD_TRANSCRIPTS } from '../../../modules/nf-core/gffread/main'
 include { SALMON_INDEX                   } from '../../../modules/nf-core/salmon/index/main'
 include { STAR_GENOMEGENERATE            } from '../../../modules/nf-core/star/genomegenerate/main'
@@ -13,8 +14,10 @@ workflow PREPARE_GENOME {
     gtf          //  string: gene annotation
     star_index   //  string: existing STAR index directory, or null
     salmon_index //  string: existing Salmon index directory, or null
+    bowtie2_index //  string: existing Bowtie2 index directory, or null
     aligner      //  string: 'star' or 'salmon'
     has_rna      // channel: one item if the samplesheet contains RNA-seq, else empty
+    has_atac     // channel: one item if the samplesheet contains ATAC-seq, else empty
 
     main:
 
@@ -55,10 +58,20 @@ workflow PREPARE_GENOME {
         }
     }
 
+    def ch_bowtie2_index = channel.empty()
+    if (bowtie2_index) {
+        ch_bowtie2_index = channel.value([[id: 'genome'], file(bowtie2_index, checkIfExists: true)])
+    }
+    else {
+        BOWTIE2_BUILD(has_atac.combine(ch_fasta).map { _flag, meta, fa -> [meta, fa] })
+        ch_bowtie2_index = BOWTIE2_BUILD.out.index.first()
+    }
+
     emit:
     fasta            = ch_fasta            // channel: [ meta, fasta ]
     gtf              = ch_gtf              // channel: [ meta, gtf ]
     star_index       = ch_star_index       // channel: [ meta, index ]
     salmon_index     = ch_salmon_index     // channel: [ meta, index ]
+    bowtie2_index    = ch_bowtie2_index    // channel: [ meta, index ]
     transcript_fasta = ch_transcript_fasta // channel: [ meta, transcripts ]
 }

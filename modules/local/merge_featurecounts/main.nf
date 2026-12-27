@@ -11,21 +11,22 @@ process MERGE_FEATURECOUNTS {
     tuple val(meta), path(counts, stageAs: 'counts/*')
 
     output:
-    tuple val(meta), path("${prefix}.gene_counts.tsv"), emit: counts
+    tuple val(meta), path("${prefix}.tsv"), emit: counts
     tuple val("${task.process}"), val('python'), eval("python3 --version | sed 's/Python //'"), emit: versions_python, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
+    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    merge_featurecounts.py counts/*.tsv --out ${prefix}.gene_counts.tsv
+    merge_featurecounts.py counts/*.tsv ${args} --out ${prefix}.tsv
     """
 
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.gene_counts.tsv
+    touch ${prefix}.tsv
     """
 }

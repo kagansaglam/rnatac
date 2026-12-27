@@ -32,6 +32,16 @@
 
   > Soneson C, Love MI, Robinson MD. Differential analyses for RNA-seq: transcript-level estimates improve gene-level inferences. F1000Research. 2015;4:1521.
 
+- [Bowtie 2](https://doi.org/10.1038/nmeth.1923)
+
+  > Langmead B, Salzberg SL. Fast gapped-read alignment with Bowtie 2. Nat Methods. 2012;9(4):357-359.
+
+- [Picard](https://broadinstitute.github.io/picard/)
+
+- [MACS](https://doi.org/10.1186/gb-2008-9-9-r137)
+
+  > Zhang Y, et al. Model-based analysis of ChIP-Seq (MACS). Genome Biol. 2008;9(9):R137.
+
 - [GffRead](https://doi.org/10.12688/f1000research.23297.2)
 
 - [SAMtools](https://doi.org/10.1093/gigascience/giab008)

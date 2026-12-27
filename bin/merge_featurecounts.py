@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Merge per-sample featureCounts tables into one gene x sample count matrix.
+"""Merge per-sample featureCounts tables into one gene (or peak) x sample count matrix.
 
 The sample name is the file name without '.featureCounts.tsv'. All tables must list the
-same genes; a difference is an error, not a silent fill with zeros.
+same features; a difference is an error, not a silent fill with zeros.
 """
 import argparse
 import csv
@@ -30,6 +30,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("tables", nargs="+", type=Path)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--id-name", default="gene_id", help="header of the first column")
     args = parser.parse_args()
 
     samples = {}
@@ -46,7 +47,7 @@ def main():
 
     with open(args.out, "w", newline="") as fh:
         writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
-        writer.writerow(["gene_id", *names])
+        writer.writerow([args.id_name, *names])
         for gene in genes:
             writer.writerow([gene, *(samples[name][gene] for name in names)])
 

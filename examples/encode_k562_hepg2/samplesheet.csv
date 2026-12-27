@@ -1,0 +1,17 @@
+sample,assay,condition,replicate,fastq_1,fastq_2,strandedness
+K562_RNA_REP1,rna,K562,1,data/encode/ENCFF267RKD.fastq.gz,data/encode/ENCFF455VYN.fastq.gz,reverse
+K562_RNA_REP2,rna,K562,2,data/encode/ENCFF606ZTR.fastq.gz,data/encode/ENCFF444KCV.fastq.gz,reverse
+HepG2_RNA_REP1,rna,HepG2,1,data/encode/ENCFF713MNU.fastq.gz,data/encode/ENCFF478DZZ.fastq.gz,reverse
+HepG2_RNA_REP2,rna,HepG2,2,data/encode/ENCFF936SLY.fastq.gz,data/encode/ENCFF446UEC.fastq.gz,reverse
+K562_ATAC_REP1,atac,K562,1,data/encode/ENCFF260KVA.fastq.gz,data/encode/ENCFF761EDP.fastq.gz,
+K562_ATAC_REP1,atac,K562,1,data/encode/ENCFF261UXP.fastq.gz,data/encode/ENCFF123TMX.fastq.gz,
+K562_ATAC_REP2,atac,K562,2,data/encode/ENCFF098UCE.fastq.gz,data/encode/ENCFF703BGR.fastq.gz,
+K562_ATAC_REP2,atac,K562,2,data/encode/ENCFF774CPY.fastq.gz,data/encode/ENCFF160WRX.fastq.gz,
+K562_ATAC_REP3,atac,K562,3,data/encode/ENCFF354EXH.fastq.gz,data/encode/ENCFF575ZTZ.fastq.gz,
+K562_ATAC_REP3,atac,K562,3,data/encode/ENCFF457HSH.fastq.gz,data/encode/ENCFF441SZZ.fastq.gz,
+HepG2_ATAC_REP1,atac,HepG2,1,data/encode/ENCFF529IMC.fastq.gz,data/encode/ENCFF835SCS.fastq.gz,
+HepG2_ATAC_REP1,atac,HepG2,1,data/encode/ENCFF625QCC.fastq.gz,data/encode/ENCFF543MXG.fastq.gz,
+HepG2_ATAC_REP2,atac,HepG2,2,data/encode/ENCFF134LRP.fastq.gz,data/encode/ENCFF734TQO.fastq.gz,
+HepG2_ATAC_REP2,atac,HepG2,2,data/encode/ENCFF456LCB.fastq.gz,data/encode/ENCFF164VBY.fastq.gz,
+HepG2_ATAC_REP3,atac,HepG2,3,data/encode/ENCFF167KHV.fastq.gz,data/encode/ENCFF317QCM.fastq.gz,
+HepG2_ATAC_REP3,atac,HepG2,3,data/encode/ENCFF483VIK.fastq.gz,data/encode/ENCFF039OZA.fastq.gz,

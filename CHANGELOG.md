@@ -11,9 +11,13 @@ Initial release of kagansaglam/rnatac, created with the [nf-core](https://nf-co.
 
 - Samplesheet for both assays, merging of sequencing runs, FastQC and fastp
 - RNA-seq route to gene counts with STAR and featureCounts or with Salmon and tximport
+- ATAC-seq route to a peak count matrix with Bowtie2, Picard, SAMtools, MACS3 and featureCounts
+- ENCODE K562 and HepG2 example data set
 - `test` and `workstation` profiles
 
 ### `Fixed`
+
+- CI no longer depends on the institution settings of nf-core/configs; test data are pinned to a commit
 
 ### `Dependencies`
 

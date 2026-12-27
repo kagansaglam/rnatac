@@ -15,7 +15,7 @@ built on the nf-core template and nf-core modules; it is not part of nf-core.
 | Samplesheet and parameter validation | works |
 | Merging of sequencing runs, FastQC, fastp (both assays) | works |
 | RNA-seq: STAR + featureCounts, or Salmon + tximport, to a gene count matrix | works |
-| ATAC-seq: alignment, filtering, peak calling | planned |
+| ATAC-seq: Bowtie2, filtering, MACS3 peaks, common peak set, peak count matrix | works |
 | Differential expression and accessibility | planned |
 | Integration of both assays, summary report | planned |
 
@@ -24,7 +24,8 @@ built on the nf-core template and nf-core modules; it is not part of nf-core.
 ```bash
 nextflow run kagansaglam/rnatac -profile test,docker --outdir results     # small yeast data
 nextflow run kagansaglam/rnatac -profile docker \
-    --input samplesheet.csv --fasta genome.fa --gtf genes.gtf --outdir results
+    --input samplesheet.csv --fasta genome.fa --gtf genes.gtf \
+    --macs_gsize hs --outdir results
 ```
 
 `samplesheet.csv` has one row per pair of FASTQ files; rows with the same `sample` are
@@ -43,6 +44,12 @@ K562_ATAC_REP1,atac,K562,1,atac1_R1.fastq.gz,atac1_R2.fastq.gz,
 | `--aligner` | `star` | `star`: genome alignment and featureCounts. `salmon`: transcript quantification summarised to genes |
 | `--star_index`, `--salmon_index` | built | Existing index directory |
 | `--star_sa_sparse_d` | `1` | `2` roughly halves the memory of a human STAR index |
+| `--macs_gsize` | none | Effective genome size for MACS3 (`hs`, `mm` or a number), required for ATAC-seq |
+| `--blacklist` | none | BED file of regions to leave out, such as the ENCODE blacklist |
+| `--mito_name` | `chrM` | Mitochondrial sequence, removed before peak calling |
+| `--min_mapq` | `30` | Minimum mapping quality of ATAC-seq reads |
+| `--min_peak_replicates` | `2` | Replicates of a condition that must share a peak |
+| `--bowtie2_index` | built | Existing index directory |
 
 `-profile workstation,docker` limits every step to 8 CPUs and 26 GB and uses the sparse
 STAR index, for human data on a machine with 32 GB of memory.
@@ -50,6 +57,16 @@ STAR index, for human data on a machine with 32 GB of memory.
 The two RNA-seq routes treat reads that fit several places differently: featureCounts
 leaves them out, Salmon divides them between the candidates. Gene families and repeats
 therefore get higher counts from Salmon.
+
+## ATAC-seq route
+
+1. Bowtie2 aligns the pairs (`--very-sensitive -X 2000`), Picard marks duplicates.
+2. Kept are nuclear, properly paired, non-duplicate fragments with both mates at or above
+   `--min_mapq` and outside the blacklist.
+3. MACS3 calls peaks per sample on whole fragments (`BAMPE`).
+4. Overlapping peaks of the replicates of a condition are merged and kept if enough
+   replicates support them. The regions of all conditions are merged into one peak set.
+5. featureCounts counts the fragments of every sample in that set.
 
 ## Test data
 
