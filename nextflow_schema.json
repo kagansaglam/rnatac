@@ -146,6 +146,47 @@
                 }
             }
         },
+        "comparison_options": {
+            "title": "Comparison of two conditions",
+            "type": "object",
+            "description": "Differential expression and accessibility, and the link between them. Runs when both conditions are given; needs RNA-seq and ATAC-seq replicates of both.",
+            "fa_icon": "fas fa-balance-scale",
+            "properties": {
+                "target_condition": {
+                    "type": "string",
+                    "description": "Condition of interest, as in the samplesheet. Positive fold changes are higher here."
+                },
+                "reference_condition": {
+                    "type": "string",
+                    "description": "Condition it is compared with, as in the samplesheet."
+                },
+                "alpha": {
+                    "type": "number",
+                    "default": 0.05,
+                    "exclusiveMinimum": 0,
+                    "maximum": 1,
+                    "description": "Adjusted p-value below which a gene or peak counts as changed."
+                },
+                "min_log2fc": {
+                    "type": "number",
+                    "default": 1,
+                    "minimum": 0,
+                    "description": "Smallest absolute log2 fold change that counts as a change."
+                },
+                "promoter_window": {
+                    "type": "integer",
+                    "default": 1000,
+                    "minimum": 0,
+                    "description": "Largest distance in bases between a transcription start site and a promoter peak."
+                },
+                "link_distance": {
+                    "type": "integer",
+                    "default": 50000,
+                    "minimum": 0,
+                    "description": "Largest distance in bases at which any other peak is assigned to the gene with the nearest start site."
+                }
+            }
+        },
         "institutional_config_options": {
             "title": "Institutional config options",
             "type": "object",
@@ -305,6 +346,9 @@
         },
         {
             "$ref": "#/$defs/atacseq_options"
+        },
+        {
+            "$ref": "#/$defs/comparison_options"
         },
         {
             "$ref": "#/$defs/institutional_config_options"

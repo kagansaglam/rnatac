@@ -41,6 +41,8 @@ jobs:
           head -3 "$p"
           for s in ATAC_CTRL_REP1 ATAC_CTRL_REP2 ATAC_TREAT_REP1 ATAC_TREAT_REP2; do head -1 "$p" | grep -qw "$s"; done
           test "$(wc -l < "$p")" -gt 100
+          head -4 results/integration/treat_vs_ctrl.summary.tsv
+          test "$(wc -l < results/integration/treat_vs_ctrl.genes.tsv)" -gt 100
           test -s results/multiqc/multiqc_report.html
       - name: Keep the reports
         if: always()

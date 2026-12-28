@@ -16,8 +16,8 @@ built on the nf-core template and nf-core modules; it is not part of nf-core.
 | Merging of sequencing runs, FastQC, fastp (both assays) | works |
 | RNA-seq: STAR + featureCounts, or Salmon + tximport, to a gene count matrix | works |
 | ATAC-seq: Bowtie2, filtering, MACS3 peaks, common peak set, peak count matrix | works |
-| Differential expression and accessibility | planned |
-| Integration of both assays, summary report | planned |
+| Differential expression and accessibility between two conditions (DESeq2) | works |
+| Peaks linked to genes, both changes compared, summary in the MultiQC report | works |
 
 ## Usage
 
@@ -25,7 +25,7 @@ built on the nf-core template and nf-core modules; it is not part of nf-core.
 nextflow run kagansaglam/rnatac -profile test,docker --outdir results     # small yeast data
 nextflow run kagansaglam/rnatac -profile docker \
     --input samplesheet.csv --fasta genome.fa --gtf genes.gtf \
-    --macs_gsize hs --outdir results
+    --macs_gsize hs --target_condition HepG2 --reference_condition K562 --outdir results
 ```
 
 `samplesheet.csv` has one row per pair of FASTQ files; rows with the same `sample` are
@@ -49,6 +49,9 @@ K562_ATAC_REP1,atac,K562,1,atac1_R1.fastq.gz,atac1_R2.fastq.gz,
 | `--mito_name` | `chrM` | Mitochondrial sequence, removed before peak calling |
 | `--min_mapq` | `30` | Minimum mapping quality of ATAC-seq reads |
 | `--min_peak_replicates` | `2` | Replicates of a condition that must share a peak |
+| `--target_condition`, `--reference_condition` | none | Two conditions of the samplesheet to compare; positive fold changes are higher in the target. Without them the pipeline ends at the count matrices |
+| `--alpha`, `--min_log2fc` | `0.05`, `1` | A gene or peak counts as changed below this adjusted p-value and from this absolute log2 fold change |
+| `--promoter_window`, `--link_distance` | `1000`, `50000` | Largest distance from a transcription start site for a promoter peak and for any other linked peak |
 | `--bowtie2_index` | built | Existing index directory |
 
 `-profile workstation,docker` limits every step to 8 CPUs and 26 GB and uses the sparse
@@ -67,6 +70,18 @@ therefore get higher counts from Salmon.
 4. Overlapping peaks of the replicates of a condition are merged and kept if enough
    replicates support them. The regions of all conditions are merged into one peak set.
 5. featureCounts counts the fragments of every sample in that set.
+
+## Linking accessibility to expression
+
+1. DESeq2 compares the two conditions, for genes and for the peaks of the common set.
+2. A peak within `--promoter_window` of a transcription start site is a promoter peak of that
+   gene. Any other peak goes to the gene with the nearest start site within `--link_distance`.
+3. Of several promoter peaks of a gene, the one with the most fragments represents it.
+4. The report shows how genes change when their promoter opens, closes or stays the same, and
+   the rank correlation of the two fold changes.
+
+Distance is a simple rule: an enhancer can act on a gene that is not the nearest one. The
+result is an association, not proof that a region regulates the gene.
 
 ## Test data
 

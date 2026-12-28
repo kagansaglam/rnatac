@@ -26,6 +26,7 @@ workflow RNASEQ {
     def ch_multiqc_files = channel.empty()
     def ch_bam           = channel.empty()
     def ch_counts        = channel.empty()
+    def ch_lengths       = channel.empty()
 
     if (aligner == 'star') {
         STAR_ALIGN(ch_reads, ch_star_index, ch_gtf, false)
@@ -68,6 +69,7 @@ workflow RNASEQ {
         CUSTOM_TX2GENE(ch_gtf, ch_quants, 'salmon', 'gene_id', 'gene_name')
         TXIMETA_TXIMPORT(ch_quants, CUSTOM_TX2GENE.out.tx2gene, 'salmon')
         ch_counts = TXIMETA_TXIMPORT.out.counts_gene
+        ch_lengths = TXIMETA_TXIMPORT.out.lengths_gene
 
         ch_multiqc_files = SALMON_QUANT.out.results.map { _meta, quant -> quant }
     }
@@ -75,5 +77,6 @@ workflow RNASEQ {
     emit:
     bam           = ch_bam           // channel: [ meta, bam, bai ] (star only)
     counts        = ch_counts        // channel: [ meta, gene_counts.tsv ]
+    lengths       = ch_lengths       // channel: [ meta, gene_lengths.tsv ] (salmon only)
     multiqc_files = ch_multiqc_files // channel: [ files ]
 }

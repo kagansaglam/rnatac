@@ -48,6 +48,8 @@ workflow KAGANSAGLAM_RNATAC {
         params.min_mapq,
         params.macs_gsize,
         params.min_peak_replicates,
+        params.target_condition,
+        params.reference_condition,
         params.multiqc_config,
         params.multiqc_logo,
         params.multiqc_methods_description,

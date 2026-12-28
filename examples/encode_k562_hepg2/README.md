@@ -23,3 +23,22 @@ bash examples/encode_k562_hepg2/download.sh
 ```
 
 `files.tsv` holds the ENCODE URL, size and md5 of every FASTQ file.
+
+ATAC-seq regions that give artificial signal are left out with the ENCODE blacklist:
+
+```bash
+curl -fL -o data/reference/hg38-blacklist.v2.bed.gz \
+    https://github.com/Boyle-Lab/Blacklist/raw/master/lists/hg38-blacklist.v2.bed.gz
+```
+
+Run (about 18 hours on 8 cores with 32 GB of memory):
+
+```bash
+nextflow run . -profile workstation,docker \
+    --input examples/encode_k562_hepg2/samplesheet.csv \
+    --fasta data/reference/GRCh38.primary_assembly.genome.fa \
+    --gtf data/reference/gencode.v29.primary_assembly.annotation.gtf \
+    --blacklist data/reference/hg38-blacklist.v2.bed.gz \
+    --macs_gsize hs --target_condition HepG2 --reference_condition K562 \
+    --outdir results_encode
+```

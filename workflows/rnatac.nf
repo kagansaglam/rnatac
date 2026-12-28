@@ -6,6 +6,7 @@
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
 include { ATACSEQ                } from '../subworkflows/local/atacseq'
 include { FASTQ_QC_TRIM          } from '../subworkflows/local/fastq_qc_trim'
+include { INTEGRATION            } from '../subworkflows/local/integration'
 include { PREPARE_GENOME         } from '../subworkflows/local/prepare_genome'
 include { RNASEQ                 } from '../subworkflows/local/rnaseq'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
@@ -34,6 +35,8 @@ workflow RNATAC {
     min_mapq
     macs_gsize
     min_peak_replicates
+    target_condition
+    reference_condition
     multiqc_config
     multiqc_logo
     multiqc_methods_description
@@ -100,6 +103,26 @@ workflow RNATAC {
         min_peak_replicates,
     )
     ch_multiqc_files = ch_multiqc_files.mix(ATACSEQ.out.multiqc_files)
+
+    //
+    // Both assays: changes between two conditions, and peaks linked to genes
+    //
+    if (target_condition || reference_condition) {
+        if (!target_condition || !reference_condition) {
+            error("--target_condition and --reference_condition have to be given together")
+        }
+        INTEGRATION(
+            ch_samplesheet,
+            RNASEQ.out.counts,
+            RNASEQ.out.lengths,
+            ATACSEQ.out.counts,
+            ATACSEQ.out.consensus_peaks,
+            PREPARE_GENOME.out.gtf,
+            target_condition,
+            reference_condition,
+        )
+        ch_multiqc_files = ch_multiqc_files.mix(INTEGRATION.out.multiqc_files)
+    }
 
     //
     // Collate and save software versions
