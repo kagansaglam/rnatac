@@ -4,20 +4,64 @@
 [![Nextflow](https://img.shields.io/badge/nextflow%20DSL2-%E2%89%A525.10.4-23aa62.svg)](https://www.nextflow.io/)
 [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?logo=docker)](https://www.docker.com/)
 
-A Nextflow pipeline that takes bulk RNA-seq and ATAC-seq from the same conditions and
-relates differences in gene expression to differences in chromatin accessibility. It is
-built on the nf-core template and nf-core modules; it is not part of nf-core.
+**Does a gene change its expression when the chromatin at its promoter opens or closes?**
 
-## Status
+rnatac is a Nextflow pipeline that takes bulk RNA-seq and ATAC-seq of the same conditions from
+raw reads to one table that answers this for every gene. It is built on the nf-core template
+and nf-core modules; it is not part of nf-core.
 
-| Part | State |
-|---|---|
-| Samplesheet and parameter validation | works |
-| Merging of sequencing runs, FastQC, fastp (both assays) | works |
-| RNA-seq: STAR + featureCounts, or Salmon + tximport, to a gene count matrix | works |
-| ATAC-seq: Bowtie2, filtering, MACS3 peaks, common peak set, peak count matrix | works |
-| Differential expression and accessibility between two conditions (DESeq2) | works |
-| Peaks linked to genes, both changes compared, summary in the MultiQC report | works |
+```mermaid
+flowchart LR
+    S[Samplesheet<br/>FASTQ files] --> Q[FastQC, fastp<br/>quality and trimming]
+    Q -->|RNA-seq| R1[STAR + featureCounts<br/>or Salmon + tximport]
+    Q -->|ATAC-seq| A1[Bowtie 2, Picard, SAMtools<br/>alignment and filtering]
+    A1 --> A2[MACS3<br/>peaks and common peak set]
+    R1 --> R2[DESeq2<br/>changed genes]
+    A2 --> A3[DESeq2<br/>changed regions]
+    R2 --> I[Peaks linked to genes]
+    A3 --> I
+    I --> M[Tables and<br/>MultiQC report]
+```
+
+## Results on human ENCODE data
+
+The pipeline was run on 594 million read pairs from two human cell lines, HepG2 (liver) and
+K562 (blood), on one workstation with 32 GB of memory.
+
+| Assay | Cell line | ENCODE experiment | Sequencer | Replicates | Read pairs |
+|---|---|---|---|---|---|
+| RNA-seq | HepG2 | [ENCSR181ZGR](https://www.encodeproject.org/experiments/ENCSR181ZGR/) | HiSeq 2000 | 2 | 108 M |
+| RNA-seq | K562 | [ENCSR885DVH](https://www.encodeproject.org/experiments/ENCSR885DVH/) | HiSeq 2000 | 2 | 75 M |
+| ATAC-seq | HepG2 | [ENCSR291GJU](https://www.encodeproject.org/experiments/ENCSR291GJU/) | NovaSeq 6000 | 3 | 210 M |
+| ATAC-seq | K562 | [ENCSR868FGK](https://www.encodeproject.org/experiments/ENCSR868FGK/) | NovaSeq 6000 | 3 | 201 M |
+
+### Open promoters go with higher expression
+
+![Change in expression against change in promoter accessibility](docs/images/rna_atac_integration.png)
+
+**a** Each gene with a promoter peak, HepG2 compared with K562. Known liver genes (*ALB*, *APOA1*,
+*HNF4A*) and blood genes (*GATA1*, *TAL1*, *HBG1*) are named as examples. **b** Where the promoter
+opens in HepG2, 64% of the genes go up; where it closes, 46% go down. Of the 4,157 genes that
+change in both assays, 93% change in the same direction.
+
+### The results agree with ENCODE's own analysis
+
+![Comparison with the results published by ENCODE](docs/images/encode_comparison.png)
+
+**a**, **b** Gene counts of the same libraries, processed by rnatac and by ENCODE (18,222 genes).
+**c** Share of ENCODE's high-confidence ATAC-seq peaks that rnatac finds. Peaks of the other cell
+line serve as a control.
+
+### The libraries are of good quality
+
+![Read pairs, alignment, duplicates, mitochondrial reads and fragments in peaks](docs/images/library_qc.png)
+
+![FastQC base quality along the read](docs/images/read_quality.png)
+
+More figures, among them the FastQC overview, are in [docs/results.md](docs/results.md). The
+[MultiQC report of this run](https://kagansaglam.github.io/rnatac/multiqc_report.html) opens in the browser.
+The data, their download with checksums and the exact command are in
+[examples/encode_k562_hepg2](examples/encode_k562_hepg2).
 
 ## Usage
 
@@ -83,6 +127,12 @@ therefore get higher counts from Salmon.
 Distance is a simple rule: an enhancer can act on a gene that is not the nearest one. The
 result is an association, not proof that a region regulates the gene.
 
+## Next steps
+
+- Fragment length and start site enrichment in the ATAC-seq quality report
+- Motif search in regions that open or close
+- Comparisons with more than two conditions
+
 ## Test data
 
 The `test` profile uses sub-sampled *S. cerevisiae* reads from
@@ -90,7 +140,11 @@ The `test` profile uses sub-sampled *S. cerevisiae* reads from
 and ATAC-seq from GSE66386. The studies are unrelated, so the test shows that the pipeline
 runs, not a biological result.
 
-## Credits
+## Data and credits
+
+The human data come from the [ENCODE](https://www.encodeproject.org/) Consortium and the
+laboratories of Eric Lécuyer (IRCM, RNA-seq) and Michael Snyder (Stanford, ATAC-seq).
+
 
 Written by Kagan Saglam with the [nf-core](https://nf-co.re) template and modules
 (MIT license). Tools are listed in [`CITATIONS.md`](CITATIONS.md).
